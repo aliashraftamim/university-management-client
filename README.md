@@ -1,30 +1,91 @@
-# React + TypeScript + Vite
+# College Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A role-based university management frontend built with React, TypeScript, Ant Design, and Redux Toolkit Query — with separate dashboards and route trees for admins, faculty, and students.
 
-Currently, two official plugins are available:
+## Overview
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+This is the client side of a university management system. It talks to a companion REST API (expected at `http://localhost:5000/api/v1/`) for authentication, academic management, and user management. Auth state is persisted across reloads, and expired access tokens are refreshed automatically through a refresh-token flow.
 
-## Expanding the ESLint configuration
+## Features
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+- **Role-based routing** — separate `/admin`, `/faculty`, and `/student` route trees generated from path configuration, wrapped in a protected layout with a dynamic sidebar.
 
-- Configure the top-level `parserOptions` property like this:
+- **Authentication** — login/register pages, JWT decoding for the current user, persisted auth state via `redux-persist`, and automatic access-token refresh on `401` responses.
 
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
+- **Academic management (admin)** — create and list academic faculties, departments, and semesters.
+
+- **User management (admin)** — create admins, faculty, and students; view student data.
+
+- **Faculty views** — faculty dashboard and offered-course page.
+
+- **Reusable form components** — `PHForm`, `PHInput`, `PHSelect`, and `PHDatePicker` built on React Hook Form, with Zod schemas for validation.
+
+- **Data fetching** — RTK Query API slices per domain (auth, academic management, user management) with toast notifications via Sonner.
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | React 18 + TypeScript |
+| Build tool | Vite 5 |
+| UI | Ant Design 5 |
+| State / data | Redux Toolkit, RTK Query, redux-persist |
+| Routing | React Router 6 |
+| Forms | React Hook Form + Zod |
+| Auth | JWT (jwt-decode) |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js and npm
+
+- The companion backend API running locally on port `5000` (the base URL is currently set in `src/redux/api/baseApi.ts`)
+
+### Installation & Run
+
+```bash
+git clone https://github.com/aliashraftamim/College-Management-System.git
+cd College-Management-System
+npm install
+npm run dev
 ```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+Then open the Vite dev URL (default `http://localhost:5173`).
+
+### Build
+
+```bash
+npm run build    # type-check + production build
+npm run preview  # preview the production build
+```
+
+## Project Structure
+
+```text
+src/
+├── components/
+│   ├── form/        # PHForm, PHInput, PHSelect, PHDatePicker
+│   └── layout/      # MainLayout, SideBar, ProtectedRoute
+├── constents/       # Global + semester constants
+├── pages/
+│   ├── admin/       # Admin dashboard, academic + user management
+│   ├── faculty/     # Faculty dashboard, offered courses
+│   └── Login.tsx / Register.tsx / About.tsx / Contact.tsx
+├── redux/
+│   ├── api/         # baseApi with token refresh handling
+│   └── features/    # auth slice + API, admin API slices
+├── routes/          # admin / faculty path configs + router
+├── schemas/         # Zod form schemas
+├── types/           # Shared TypeScript types
+└── utils/           # Route/sidebar generators, token verification
+```
+
+## Scripts
+
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
